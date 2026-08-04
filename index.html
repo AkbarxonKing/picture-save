@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ko'rgazmalar uyi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap');
+
+  :root{
+    --wall: #24312B;
+    --wall-deep: #141C17;
+    --oxblood: #6B2737;
+    --brass: #C6A15B;
+    --brass-light: #E3C889;
+    --paper: #EFE8DA;
+    --ink: #211C16;
+    --cream: #F4EFE4;
+    --muted: #A7B3A2;
+    --label: #6b6152;
+    --shadow: rgba(8, 12, 9, 0.5);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    min-height:100vh;
+    font-family:'Inter', sans-serif;
+    color:var(--cream);
+    background:
+      radial-gradient(ellipse 900px 500px at 50% -8%, rgba(198,161,91,.16), transparent 60%),
+      linear-gradient(180deg, var(--wall) 0%, var(--wall-deep) 100%);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .app{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:56px 20px; }
+  .stage{ width:100%; max-width:1080px; }
+
+  .screen{ display:none; }
+  .screen.is-active{ display:block; animation: fadeUp .5s ease; }
+  .screen-home.is-active, .screen-register.is-active, .screen-login.is-active{
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+  }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--brass-light); margin:0 0 18px;
+  }
+  .headline{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:600;
+    font-size:clamp(30px, 5.4vw, 50px); line-height:1.08; margin:0 0 14px; color:var(--cream);
+  }
+  .lede{ font-size:15px; color:var(--muted); max-width:380px; margin:0 0 34px; line-height:1.5; }
+
+  .plaque{
+    position:relative; background:var(--paper); color:var(--ink); border-radius:3px;
+    padding:38px 34px 34px; width:100%; max-width:400px; box-shadow:0 30px 60px var(--shadow);
+  }
+
+  .pin{
+    position:absolute; width:8px; height:8px; border-radius:50%;
+    background: radial-gradient(circle at 35% 32%, var(--brass-light), var(--brass) 62%, #8a6c37 100%);
+    box-shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+  .pin.tl{ top:-4px; left:-4px; } .pin.tr{ top:-4px; right:-4px; }
+  .pin.bl{ bottom:-4px; left:-4px; } .pin.br{ bottom:-4px; right:-4px; }
+  .pin.pt-l{ top:-4px; left:14px; } .pin.pt-r{ top:-4px; right:14px; }
+
+  .field-group{ margin-top:16px; text-align:left; }
+  .field-group:first-of-type{ margin-top:0; }
+
+  .field-label{
+    display:block; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--label); margin-bottom:9px;
+  }
+  .name-input{
+    width:100%; font-family:'Inter', sans-serif; font-size:16px; padding:13px 14px;
+    border:1.5px solid #cdc1a3; border-radius:3px; background:#fff; color:var(--ink);
+    outline:none; transition:border-color .2s, box-shadow .2s;
+  }
+  .name-input:focus{ border-color:var(--brass); box-shadow:0 0 0 3px rgba(198,161,91,.28); }
+
+  .btn-primary{
+    margin-top:22px; width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-family:'Inter', sans-serif; font-weight:600; font-size:15px; padding:14px 20px; border:none;
+    border-radius:3px; background:linear-gradient(180deg, var(--brass-light), var(--brass)); color:#2b2211;
+    cursor:pointer; transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 12px 22px rgba(198,161,91,.35); }
+  .btn-primary:active{ transform:translateY(0); }
+  .btn-primary:focus-visible{ outline:2px solid var(--cream); outline-offset:3px; }
+  .btn-primary svg{ transition:transform .15s ease; }
+  .btn-primary:hover svg{ transform:translateX(3px); }
+  .btn-primary:disabled, .btn-secondary:disabled{ opacity:.6; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+  .btn-secondary{
+    margin-top:12px; width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-family:'Inter'; font-weight:600; font-size:15px; padding:12.5px 20px; border-radius:3px;
+    background:transparent; border:1.5px solid #cdc1a3; color:var(--ink); cursor:pointer; transition:.2s;
+  }
+  .btn-secondary:hover{ border-color:var(--brass); background:rgba(198,161,91,.08); }
+  .btn-secondary:focus-visible{ outline:2px solid var(--brass); outline-offset:3px; }
+
+  .form-error{
+    font-size:13px; color:#7a2f3d; background:#f6e2e2; border:1px solid #e3b9be;
+    padding:9px 12px; border-radius:3px; margin-top:14px; text-align:left; display:none;
+  }
+  .form-error.is-visible{ display:block; }
+
+  .form-footer{ margin-top:20px; font-size:13.5px; color:var(--muted); text-align:center; }
+  .form-footer button{ background:none; border:none; color:var(--brass-light); font-weight:600; cursor:pointer; padding:0; font-size:inherit; font-family:inherit; }
+  .form-footer button:hover{ text-decoration:underline; }
+
+  .top-back{
+    align-self:flex-start; margin-bottom:22px; font-family:'JetBrains Mono', monospace; font-size:11.5px;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--brass-light); background:none; border:none;
+    cursor:pointer; padding:0;
+  }
+  .top-back:hover{ text-decoration:underline; }
+
+  .footnote{ margin-top:30px; font-size:11.5px; color:var(--muted); max-width:380px; line-height:1.5; opacity:.8; }
+
+  /* ---------- Logged-in shell ---------- */
+  .navbar{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+    padding-bottom:18px; margin-bottom:34px; border-bottom:1px solid rgba(198,161,91,.25);
+  }
+  .navbar-brand{ font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--brass-light); }
+  .navbar-tabs{ display:flex; gap:6px; }
+  .navbar-tab{
+    font-family:'Inter'; font-size:13.5px; font-weight:600; color:var(--muted); background:none; border:none;
+    padding:8px 14px; border-radius:20px; cursor:pointer; transition:.2s;
+  }
+  .navbar-tab:hover{ color:var(--cream); background:rgba(198,161,91,.08); }
+  .navbar-tab.active{ color:#2b2211; background:var(--brass); }
+  .navbar-tab:focus-visible{ outline:2px solid var(--brass-light); outline-offset:2px; }
+  .navbar-user{ display:flex; align-items:center; gap:12px; font-size:13px; color:var(--muted); }
+  .navbar-user strong{ color:var(--cream); font-weight:600; }
+  .logout-btn{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    background:none; border:1px solid rgba(198,161,91,.4); color:var(--brass-light); padding:7px 12px;
+    border-radius:16px; cursor:pointer; transition:.2s;
+  }
+  .logout-btn:hover{ background:rgba(198,161,91,.12); }
+
+  .gallery-header{ display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:36px; }
+  .gallery-header .headline{ font-size:clamp(26px, 4.2vw, 40px); margin-bottom:8px; }
+  .subtitle{ font-size:14.5px; color:var(--muted); margin:0; }
+
+  .loading-text{
+    grid-column:1 / -1; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--muted); text-align:center; padding:40px 0; animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:.5;} 50%{opacity:1;} }
+
+  .empty-state{ grid-column:1 / -1; font-size:14px; color:var(--muted); padding:6px 0 20px; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(216px, 1fr)); gap:30px 22px; }
+
+  .frame-card{ transform:rotate(var(--tilt, 0deg)); transition:transform .25s ease; }
+  .frame-card:hover{ transform:rotate(0deg) translateY(-4px); }
+
+  .frame{ background:linear-gradient(155deg, var(--brass-light), var(--brass) 55%, #8a6c37); padding:9px; border-radius:2px; box-shadow:0 18px 32px var(--shadow); }
+  .frame img{ display:block; width:100%; height:190px; object-fit:cover; border:6px solid var(--paper); background:var(--paper); }
+
+  .placard{ position:relative; background:var(--paper); color:var(--ink); margin-top:14px; padding:14px 15px 15px; border-radius:2px; box-shadow:0 10px 18px rgba(0,0,0,.28); }
+  .cat-no{ display:block; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.1em; color:var(--label); margin-bottom:10px; }
+
+  .votes{ display:flex; gap:8px; }
+  .vote-btn{
+    flex:1; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    font-family:'Inter'; font-size:12px; font-weight:600; padding:8px 5px; border-radius:20px;
+    border:1.5px solid #cdc1a3; background:transparent; color:#4a4234; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+  }
+  .vote-btn:hover{ border-color:var(--brass); }
+  .vote-btn:focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+  .vote-btn.like.active{ background:var(--brass); border-color:var(--brass); color:#2b2211; transform:rotate(-3deg) scale(1.04); }
+  .vote-btn.dislike.active{ background:var(--oxblood); border-color:var(--oxblood); color:var(--cream); transform:rotate(2deg) scale(1.04); }
+  .vote-btn svg{ flex-shrink:0; }
+  .vote-count{ opacity:.75; font-weight:500; }
+
+  .delete-row{ margin-top:10px; text-align:center; }
+  .delete-link{
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    background:none; border:none; color:#8a5560; cursor:pointer; padding:4px;
+  }
+  .delete-link:hover{ text-decoration:underline; }
+
+  .confirm-text{ font-size:12.5px; color:#4a4234; margin:0 0 8px; }
+  .confirm-row{ display:flex; gap:8px; }
+  .confirm-yes, .confirm-no{ flex:1; font-family:'Inter'; font-size:12px; font-weight:600; padding:8px 6px; border-radius:16px; cursor:pointer; border:1.5px solid; }
+  .confirm-yes{ background:var(--oxblood); border-color:var(--oxblood); color:var(--cream); }
+  .confirm-no{ background:transparent; border-color:#cdc1a3; color:#4a4234; }
+
+  .add-tile{
+    border:2px dashed rgba(198,161,91,.5); border-radius:4px; min-height:265px; display:flex;
+    flex-direction:column; align-items:center; justify-content:center; gap:10px; cursor:pointer;
+    color:var(--brass-light); text-align:center; padding:20px; transition:background .2s ease, border-color .2s ease;
+  }
+  .add-tile:hover, .add-tile.drag-over{ background:rgba(198,161,91,.08); border-color:var(--brass); }
+  .add-tile:focus-visible{ outline:2px solid var(--brass-light); outline-offset:3px; }
+  .add-icon{ width:38px; height:38px; border-radius:50%; border:1.5px solid currentColor; position:relative; }
+  .add-icon::before, .add-icon::after{ content:''; position:absolute; background:currentColor; }
+  .add-icon::before{ width:16px; height:2px; top:18px; left:11px; }
+  .add-icon::after{ width:2px; height:16px; top:11px; left:18px; }
+  .add-tile-text{ font-weight:600; font-size:13.5px; }
+  .add-tile-sub{ font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+
+  .hall-card{ position:relative; background:var(--paper); color:var(--ink); border-radius:3px; padding:20px 18px 18px; box-shadow:0 14px 26px var(--shadow); display:flex; flex-direction:column; gap:12px; }
+  .hall-thumb{ width:100%; height:120px; border-radius:2px; overflow:hidden; background:linear-gradient(155deg,#ddd2b4,#c9bb95); display:flex; align-items:center; justify-content:center; }
+  .hall-thumb img{ width:100%; height:100%; object-fit:cover; }
+  .hall-thumb .placeholder{ color:#8a7c56; font-family:'JetBrains Mono'; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+  .hall-name{ font-family:'Fraunces', serif; font-style:italic; font-weight:600; font-size:20px; margin:0; }
+  .hall-count{ font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--label); margin:0; }
+  .hall-enter{ margin-top:4px; font-family:'Inter'; font-weight:600; font-size:13.5px; padding:10px 14px; border-radius:20px; background:var(--brass); color:#2b2211; border:none; cursor:pointer; transition:.2s; }
+  .hall-enter:hover{ background:var(--brass-light); }
+  .hall-enter:focus-visible{ outline:2px solid var(--oxblood); outline-offset:2px; }
+
+  .visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  @media (max-width: 480px){ .plaque{ padding:30px 22px 28px; } }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+</style>
+</head>
+<body>
+
+<div class="app"><div class="stage">
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen screen-home is-active">
+    <p class="eyebrow">KO'RGAZMALAR UYI</p>
+    <h1 class="headline">Rasmlaringizni namoyish qiling</h1>
+    <p class="lede">O'z ko'rgazma zalingizni oching, suratlaringizni osib qo'ying va boshqa kuratorlarning asarlarini baholang.</p>
+    <div class="plaque">
+      <span class="pin tl"></span><span class="pin tr"></span><span class="pin bl"></span><span class="pin br"></span>
+      <button class="btn-primary" type="button" data-go="login">
+        Kirish
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn-secondary" type="button" data-go="register">Yangi akkaunt yaratish</button>
+    </div>
+    <p class="footnote">Eslatma: bu demo ilova. Barcha akkaunt va rasmlar umumiy xotirada saqlanadi va shu havoladan foydalanadigan har bir kishiga ko'rinadi — chinakam maxfiy parol sifatida ishlatmang.</p>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="screen-register" class="screen screen-register">
+    <button class="top-back" type="button" data-go="home">← Bosh sahifa</button>
+    <p class="eyebrow">YANGI AKKAUNT</p>
+    <h1 class="headline">Ro'yxatdan o'ting</h1>
+    <p class="lede">O'z ko'rgazma zalingizni ochish uchun hisob yarating.</p>
+    <div class="plaque">
+      <span class="pin tl"></span><span class="pin tr"></span><span class="pin bl"></span><span class="pin br"></span>
+      <div class="field-group">
+        <label class="field-label" for="regUsername">Foydalanuvchi nomi</label>
+        <input id="regUsername" class="name-input" type="text" placeholder="masalan: aziza" autocomplete="username" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="regPassword">Parol</label>
+        <input id="regPassword" class="name-input" type="password" placeholder="Parol" autocomplete="new-password" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="regConfirm">Parolni takrorlang</label>
+        <input id="regConfirm" class="name-input" type="password" placeholder="Parolni takrorlang" autocomplete="new-password" />
+      </div>
+      <div id="registerError" class="form-error"></div>
+      <button id="registerBtn" class="btn-primary" type="button">Hisob yaratish</button>
+      <p class="form-footer">Hisobingiz bormi? <button type="button" data-go="login">Kirish</button></p>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="screen-login" class="screen screen-login">
+    <button class="top-back" type="button" data-go="home">← Bosh sahifa</button>
+    <p class="eyebrow">KIRISH</p>
+    <h1 class="headline">Xush kelibsiz</h1>
+    <p class="lede">Ko'rgazma zalingizga kirish uchun ma'lumotlaringizni kiriting.</p>
+    <div class="plaque">
+      <span class="pin tl"></span><span class="pin tr"></span><span class="pin bl"></span><span class="pin br"></span>
+      <div class="field-group">
+        <label class="field-label" for="loginUsername">Foydalanuvchi nomi</label>
+        <input id="loginUsername" class="name-input" type="text" placeholder="Foydalanuvchi nomi" autocomplete="username" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="loginPassword">Parol</label>
+        <input id="loginPassword" class="name-input" type="password" placeholder="Parol" autocomplete="current-password" />
+      </div>
+      <div id="loginError" class="form-error"></div>
+      <button id="loginBtn" class="btn-primary" type="button">Kirish</button>
+      <p class="form-footer">Hisobingiz yo'qmi? <button type="button" data-go="register">Ro'yxatdan o'tish</button></p>
+    </div>
+  </section>
+
+  <!-- MY GALLERY -->
+  <section id="screen-my-gallery" class="screen screen-my-gallery">
+    <nav class="navbar">
+      <span class="navbar-brand">KO'RGAZMALAR UYI</span>
+      <div class="navbar-tabs">
+        <button class="navbar-tab" type="button" data-go="my-gallery">Mening zalim</button>
+        <button class="navbar-tab" type="button" data-go="explore">Boshqa zallar</button>
+      </div>
+      <div class="navbar-user"><span>Kirgan: <strong class="nav-username"></strong></span><button class="logout-btn" type="button">Chiqish</button></div>
+    </nav>
+    <div class="gallery-header">
+      <div class="header-left">
+        <p class="eyebrow">MENING ZALIM</p>
+        <h2 class="headline">Ko'rgazma zali</h2>
+        <p class="subtitle" id="mySubtitle">Yuklanmoqda…</p>
+      </div>
+    </div>
+    <div class="grid" id="myGrid"></div>
+    <input type="file" id="fileInput" class="visually-hidden" accept="image/*" multiple />
+  </section>
+
+  <!-- EXPLORE -->
+  <section id="screen-explore" class="screen screen-explore">
+    <nav class="navbar">
+      <span class="navbar-brand">KO'RGAZMALAR UYI</span>
+      <div class="navbar-tabs">
+        <button class="navbar-tab" type="button" data-go="my-gallery">Mening zalim</button>
+        <button class="navbar-tab" type="button" data-go="explore">Boshqa zallar</button>
+      </div>
+      <div class="navbar-user"><span>Kirgan: <strong class="nav-username"></strong></span><button class="logout-btn" type="button">Chiqish</button></div>
+    </nav>
+    <div class="gallery-header">
+      <div class="header-left">
+        <p class="eyebrow">BOSHQA ZALLAR</p>
+        <h2 class="headline">Kuratorlar ro'yxati</h2>
+        <p class="subtitle" id="exploreSubtitle">Yuklanmoqda…</p>
+      </div>
+    </div>
+    <div class="grid" id="exploreGrid"></div>
+  </section>
+
+  <!-- OTHER GALLERY -->
+  <section id="screen-other-gallery" class="screen screen-other-gallery">
+    <nav class="navbar">
+      <span class="navbar-brand">KO'RGAZMALAR UYI</span>
+      <div class="navbar-tabs">
+        <button class="navbar-tab" type="button" data-go="my-gallery">Mening zalim</button>
+        <button class="navbar-tab" type="button" data-go="explore">Boshqa zallar</button>
+      </div>
+      <div class="navbar-user"><span>Kirgan: <strong class="nav-username"></strong></span><button class="logout-btn" type="button">Chiqish</button></div>
+    </nav>
+    <button class="top-back" type="button" data-go="explore">← Boshqa zallar</button>
+    <div class="gallery-header">
+      <div class="header-left">
+        <p class="eyebrow">MEHMON SIFATIDA</p>
+        <h2 class="headline" id="otherHeadline">Ko'rgazma</h2>
+        <p class="subtitle" id="otherSubtitle">Yuklanmoqda…</p>
+      </div>
+    </div>
+    <div class="grid" id="otherGrid"></div>
+  </section>
+
+</div></div>
+
+<script>
+(function(){
+  var heartIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+  var crossIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+  var currentUser = null;
+  var myPhotos = [];
+  var otherPhotos = [];
+  var selectedOtherLc = null;
+  var isConfirmingDelete = null;
+
+  var fileInput = document.getElementById('fileInput');
+
+  /* ---------- storage backend ----------
+     Claude.ai ilova muhitida window.storage mavjud bo'ladi (barcha foydalanuvchilar
+     uchun umumiy). Fayl alohida (file://) ochilganda esa window.storage yo'q —
+     shu holatda localStorage'ga asoslangan zaxira ishlatiladi (faqat shu brauzerda
+     saqlanadi, boshqa qurilmalarga ko'rinmaydi). */
+  var storageAPI = (function(){
+    if(window.storage && typeof window.storage.get === 'function'){ return window.storage; }
+    function lsKey(key, shared){ return 'fg:' + (shared ? 'shared' : 'personal') + ':' + key; }
+    return {
+      get: async function(key, shared){
+        var raw = localStorage.getItem(lsKey(key, shared));
+        return raw === null ? null : { key: key, value: raw, shared: !!shared };
+      },
+      set: async function(key, value, shared){
+        localStorage.setItem(lsKey(key, shared), value);
+        return { key: key, value: value, shared: !!shared };
+      },
+      delete: async function(key, shared){
+        var existed = localStorage.getItem(lsKey(key, shared)) !== null;
+        localStorage.removeItem(lsKey(key, shared));
+        return { key: key, deleted: existed, shared: !!shared };
+      },
+      list: async function(prefix, shared){
+        var full = 'fg:' + (shared ? 'shared' : 'personal') + ':' + (prefix || '');
+        var stripLen = ('fg:' + (shared ? 'shared' : 'personal') + ':').length;
+        var keys = [];
+        for(var i = 0; i < localStorage.length; i++){
+          var k = localStorage.key(i);
+          if(k && k.indexOf(full) === 0){ keys.push(k.slice(stripLen)); }
+        }
+        return { keys: keys, prefix: prefix, shared: !!shared };
+      }
+    };
+  })();
+
+  /* ---------- storage helpers (always try/catch) ---------- */
+  async function safeGet(key, shared){
+    try{
+      var res = await storageAPI.get(key, shared);
+      return res ? res.value : null;
+    }catch(err){ return null; }
+  }
+  async function safeSet(key, value, shared){
+    try{
+      var res = await storageAPI.set(key, value, shared);
+      return !!res;
+    }catch(err){ return false; }
+  }
+  async function safeDelete(key, shared){
+    try{ await storageAPI.delete(key, shared); return true; }catch(err){ return false; }
+  }
+  async function safeList(prefix, shared){
+    try{
+      var res = await storageAPI.list(prefix, shared);
+      if(!res || !res.keys) return [];
+      return res.keys.map(function(k){ return (typeof k === 'string') ? k : (k.key || ''); }).filter(Boolean);
+    }catch(err){ return []; }
+  }
+
+  function uid(){ return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); }
+
+  /* ---------- navigation ---------- */
+  function showScreen(id){
+    var protectedScreens = ['my-gallery', 'explore', 'other-gallery'];
+    if(protectedScreens.indexOf(id) !== -1 && !currentUser){ id = 'home'; }
+
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('is-active'); });
+    var target = document.getElementById('screen-' + id);
+    if(target) target.classList.add('is-active');
+
+    var tabKey = (id === 'other-gallery') ? 'explore' : id;
+    document.querySelectorAll('.navbar-tab').forEach(function(t){ t.classList.toggle('active', t.dataset.go === tabKey); });
+    document.querySelectorAll('.nav-username').forEach(function(el){ el.textContent = currentUser ? currentUser.username : ''; });
+
+    if(id === 'register'){ clearFormError('registerError'); document.getElementById('regUsername').focus(); }
+    if(id === 'login'){ clearFormError('loginError'); document.getElementById('loginUsername').focus(); }
+    if(id === 'my-gallery'){ loadMyGallery(); }
+    if(id === 'explore'){ loadExplore(); }
+    if(id === 'other-gallery'){ loadOtherGallery(); }
+  }
+
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(){ showScreen(b.dataset.go); });
+  });
+  document.querySelectorAll('.logout-btn').forEach(function(b){ b.addEventListener('click', handleLogout); });
+
+  /* ---------- form errors ---------- */
+  function showFormError(elId, msg){
+    var el = document.getElementById(elId);
+    el.textContent = msg;
+    el.classList.add('is-visible');
+  }
+  function clearFormError(elId){
+    var el = document.getElementById(elId);
+    el.textContent = '';
+    el.classList.remove('is-visible');
+  }
+
+  /* ---------- register ---------- */
+  async function handleRegister(){
+    clearFormError('registerError');
+    var username = document.getElementById('regUsername').value.trim();
+    var password = document.getElementById('regPassword').value;
+    var confirm = document.getElementById('regConfirm').value;
+
+    if(!username || !password || !confirm){ showFormError('registerError', `Barcha maydonlarni to'ldiring.`); return; }
+    if(username.length < 2){ showFormError('registerError', `Foydalanuvchi nomi juda qisqa.`); return; }
+    if(password !== confirm){ showFormError('registerError', `Parollar bir-biriga mos emas.`); return; }
+
+    var btn = document.getElementById('registerBtn');
+    btn.disabled = true; btn.textContent = 'Yaratilmoqda…';
+
+    var lc = username.toLowerCase();
+    var existing = await safeGet('users:' + lc, true);
+    if(existing){
+      showFormError('registerError', `Bu foydalanuvchi nomi allaqachon band.`);
+      btn.disabled = false; btn.textContent = 'Hisob yaratish';
+      return;
+    }
+
+    var userObj = { username: username, password: password, createdAt: Date.now() };
+    var ok1 = await safeSet('users:' + lc, JSON.stringify(userObj), true);
+    var ok2 = await safeSet('photos:' + lc, JSON.stringify([]), true);
+    if(!ok1 || !ok2){
+      showFormError('registerError', `Xatolik yuz berdi. Qayta urinib ko'ring.`);
+      btn.disabled = false; btn.textContent = 'Hisob yaratish';
+      return;
+    }
+
+    await safeSet('session', username, false);
+    currentUser = userObj;
+    myPhotos = [];
+    btn.disabled = false; btn.textContent = 'Hisob yaratish';
+    document.getElementById('regUsername').value = '';
+    document.getElementById('regPassword').value = '';
+    document.getElementById('regConfirm').value = '';
+    showScreen('my-gallery');
+  }
+  document.getElementById('registerBtn').addEventListener('click', handleRegister);
+  ['regUsername','regPassword','regConfirm'].forEach(function(id){
+    document.getElementById(id).addEventListener('keydown', function(e){ if(e.key === 'Enter') handleRegister(); });
+  });
+
+  /* ---------- login ---------- */
+  async function handleLogin(){
+    clearFormError('loginError');
+    var username = document.getElementById('loginUsername').value.trim();
+    var password = document.getElementById('loginPassword').value;
+
+    if(!username || !password){ showFormError('loginError', `Foydalanuvchi nomi va parolni kiriting.`); return; }
+
+    var btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'Tekshirilmoqda…';
+
+    var lc = username.toLowerCase();
+    var raw = await safeGet('users:' + lc, true);
+    if(!raw){
+      showFormError('loginError', `Bunday foydalanuvchi topilmadi.`);
+      btn.disabled = false; btn.textContent = 'Kirish';
+      return;
+    }
+    var userObj = null;
+    try{ userObj = JSON.parse(raw); }catch(e){}
+    if(!userObj || userObj.password !== password){
+      showFormError('loginError', `Parol noto'g'ri.`);
+      btn.disabled = false; btn.textContent = 'Kirish';
+      return;
+    }
+
+    await safeSet('session', userObj.username, false);
+    currentUser = userObj;
+    btn.disabled = false; btn.textContent = 'Kirish';
+    document.getElementById('loginUsername').value = '';
+    document.getElementById('loginPassword').value = '';
+    showScreen('my-gallery');
+  }
+  document.getElementById('loginBtn').addEventListener('click', handleLogin);
+  ['loginUsername','loginPassword'].forEach(function(id){
+    document.getElementById(id).addEventListener('keydown', function(e){ if(e.key === 'Enter') handleLogin(); });
+  });
+
+  /* ---------- logout ---------- */
+  async function handleLogout(){
+    await safeDelete('session', false);
+    currentUser = null;
+    myPhotos = []; otherPhotos = []; selectedOtherLc = null; isConfirmingDelete = null;
+    showScreen('home');
+  }
+
+  /* ---------- my gallery ---------- */
+  async function loadMyGallery(){
+    document.getElementById('mySubtitle').textContent = 'Yuklanmoqda…';
+    var raw = await safeGet('photos:' + currentUser.username.toLowerCase(), true);
+    try{ myPhotos = raw ? JSON.parse(raw) : []; }catch(e){ myPhotos = []; }
+    renderMyGrid();
+  }
+
+  function renderMyGrid(){
+    var grid = document.getElementById('myGrid');
+    grid.innerHTML = '';
+    myPhotos.forEach(function(p, idx){ grid.appendChild(renderPhotoCard(p, idx, currentUser.username.toLowerCase(), true)); });
+    grid.appendChild(createAddTile());
+    document.getElementById('mySubtitle').textContent = myPhotos.length
+      ? `${myPhotos.length} ta asar namoyish etilmoqda.`
+      : `Ko'rgazma hali bo'sh — birinchi asaringizni qo'shing.`;
+  }
+
+  function createAddTile(){
+    var tile = document.createElement('div');
+    tile.className = 'add-tile';
+    tile.tabIndex = 0;
+    tile.setAttribute('role', 'button');
+    tile.setAttribute('aria-label', `Rasm qo'shish`);
+    tile.innerHTML = `<span class="add-icon" aria-hidden="true"></span><span class="add-tile-text">Rasm qo'shish</span><span class="add-tile-sub">Kompyuteringizdan tanlang</span>`;
+    tile.addEventListener('click', function(){ fileInput.click(); });
+    tile.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileInput.click(); } });
+    ['dragenter','dragover'].forEach(function(evt){ tile.addEventListener(evt, function(e){ e.preventDefault(); tile.classList.add('drag-over'); }); });
+    ['dragleave','drop'].forEach(function(evt){ tile.addEventListener(evt, function(e){ e.preventDefault(); tile.classList.remove('drag-over'); }); });
+    tile.addEventListener('drop', function(e){ if(e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files); });
+    return tile;
+  }
+
+  fileInput.addEventListener('change', function(e){ handleFiles(e.target.files); });
+
+  function handleFiles(fileList){
+    var files = Array.prototype.filter.call(fileList, function(f){ return f.type.indexOf('image/') === 0; });
+    files.forEach(function(file){
+      var reader = new FileReader();
+      reader.onload = async function(e){
+        myPhotos.push({ id: uid(), url: e.target.result, votes: {} });
+        await safeSet('photos:' + currentUser.username.toLowerCase(), JSON.stringify(myPhotos), true);
+        renderMyGrid();
+      };
+      reader.readAsDataURL(file);
+    });
+    fileInput.value = '';
+  }
+
+  async function deletePhoto(id){
+    myPhotos = myPhotos.filter(function(p){ return p.id !== id; });
+    isConfirmingDelete = null;
+    await safeSet('photos:' + currentUser.username.toLowerCase(), JSON.stringify(myPhotos), true);
+    renderMyGrid();
+  }
+
+  /* ---------- voting (shared logic for own + others' photos) ---------- */
+  async function toggleVote(ownerLc, photoId, voteType){
+    var isMine = ownerLc === currentUser.username.toLowerCase();
+    var arr = isMine ? myPhotos : otherPhotos;
+    var photo = arr.filter(function(p){ return p.id === photoId; })[0];
+    if(!photo) return;
+    if(!photo.votes) photo.votes = {};
+    var voterLc = currentUser.username.toLowerCase();
+    if(photo.votes[voterLc] === voteType) delete photo.votes[voterLc];
+    else photo.votes[voterLc] = voteType;
+    await safeSet('photos:' + ownerLc, JSON.stringify(arr), true);
+    if(isMine) renderMyGrid(); else renderOtherGrid();
+  }
+
+  function renderPhotoCard(photo, idx, ownerLc, isOwner){
+    var num = String(idx + 1).padStart(2, '0');
+    var voterLc = currentUser.username.toLowerCase();
+    var votes = photo.votes || {};
+    var likeCount = Object.keys(votes).filter(function(k){ return votes[k] === 'like'; }).length;
+    var dislikeCount = Object.keys(votes).filter(function(k){ return votes[k] === 'dislike'; }).length;
+    var myVote = votes[voterLc];
+
+    var card = document.createElement('div');
+    card.className = 'frame-card';
+    card.style.setProperty('--tilt', (idx % 2 === 0 ? '-1.1deg' : '1.3deg'));
+
+    var frame = document.createElement('div');
+    frame.className = 'frame';
+    var img = document.createElement('img');
+    img.src = photo.url;
+    img.alt = `Yuklangan rasm №${num}`;
+    frame.appendChild(img);
+    card.appendChild(frame);
+
+    var placard = document.createElement('div');
+    placard.className = 'placard';
+    placard.innerHTML = `<span class="pin pt-l"></span><span class="pin pt-r"></span><span class="cat-no">№${num}</span>`;
+
+    if(isConfirmingDelete === photo.id){
+      var confirmText = document.createElement('p');
+      confirmText.className = 'confirm-text';
+      confirmText.textContent = `Rostdan o'chirilsinmi?`;
+      placard.appendChild(confirmText);
+
+      var confirmRow = document.createElement('div');
+      confirmRow.className = 'confirm-row';
+      var noBtn = document.createElement('button');
+      noBtn.type = 'button'; noBtn.className = 'confirm-no'; noBtn.textContent = 'Bekor qilish';
+      noBtn.addEventListener('click', function(){ isConfirmingDelete = null; renderMyGrid(); });
+      var yesBtn = document.createElement('button');
+      yesBtn.type = 'button'; yesBtn.className = 'confirm-yes'; yesBtn.textContent = `Ha, o'chirish`;
+      yesBtn.addEventListener('click', function(){ deletePhoto(photo.id); });
+      confirmRow.appendChild(noBtn); confirmRow.appendChild(yesBtn);
+      placard.appendChild(confirmRow);
+    } else {
+      var votesDiv = document.createElement('div');
+      votesDiv.className = 'votes';
+
+      var likeBtn = document.createElement('button');
+      likeBtn.type = 'button';
+      likeBtn.className = 'vote-btn like' + (myVote === 'like' ? ' active' : '');
+      likeBtn.innerHTML = `${heartIcon} Yoqdi <span class="vote-count">(${likeCount})</span>`;
+      likeBtn.addEventListener('click', function(){ toggleVote(ownerLc, photo.id, 'like'); });
+
+      var dislikeBtn = document.createElement('button');
+      dislikeBtn.type = 'button';
+      dislikeBtn.className = 'vote-btn dislike' + (myVote === 'dislike' ? ' active' : '');
+      dislikeBtn.innerHTML = `${crossIcon} Yoqmadi <span class="vote-count">(${dislikeCount})</span>`;
+      dislikeBtn.addEventListener('click', function(){ toggleVote(ownerLc, photo.id, 'dislike'); });
+
+      votesDiv.appendChild(likeBtn); votesDiv.appendChild(dislikeBtn);
+      placard.appendChild(votesDiv);
+
+      if(isOwner){
+        var delRow = document.createElement('div');
+        delRow.className = 'delete-row';
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button'; delBtn.className = 'delete-link';
+        delBtn.textContent = `Rasmni o'chirish`;
+        delBtn.addEventListener('click', function(){ isConfirmingDelete = photo.id; renderMyGrid(); });
+        delRow.appendChild(delBtn);
+        placard.appendChild(delRow);
+      }
+    }
+
+    card.appendChild(placard);
+    return card;
+  }
+
+  /* ---------- explore (list of other accounts) ---------- */
+  async function loadExplore(){
+    var grid = document.getElementById('exploreGrid');
+    grid.innerHTML = '<p class="loading-text">YUKLANMOQDA…</p>';
+
+    var keys = await safeList('users:', true);
+    var myLc = currentUser.username.toLowerCase();
+    var otherKeys = keys.filter(function(k){ return k !== ('users:' + myLc); });
+
+    if(otherKeys.length === 0){
+      grid.innerHTML = '';
+      var empty = document.createElement('p');
+      empty.className = 'empty-state';
+      empty.textContent = `Hozircha boshqa kurator yo'q. Do'stlaringizni ilovadan foydalanishga taklif qiling.`;
+      grid.appendChild(empty);
+      document.getElementById('exploreSubtitle').textContent = '0 ta zal topildi.';
+      return;
+    }
+
+    var halls = await Promise.all(otherKeys.map(async function(key){
+      var lc = key.replace('users:', '');
+      var userRaw = await safeGet(key, true);
+      var photosRaw = await safeGet('photos:' + lc, true);
+      var uname = lc;
+      try{ uname = userRaw ? JSON.parse(userRaw).username : lc; }catch(e){}
+      var photos = [];
+      try{ photos = photosRaw ? JSON.parse(photosRaw) : []; }catch(e){}
+      return { lc: lc, username: uname, count: photos.length, thumb: photos.length ? photos[0].url : null };
+    }));
+
+    grid.innerHTML = '';
+    halls.forEach(function(h){
+      var card = document.createElement('div');
+      card.className = 'hall-card';
+
+      var thumb = document.createElement('div');
+      thumb.className = 'hall-thumb';
+      if(h.thumb){
+        var im = document.createElement('img');
+        im.src = h.thumb; im.alt = h.username;
+        thumb.appendChild(im);
+      } else {
+        var ph = document.createElement('span');
+        ph.className = 'placeholder';
+        ph.textContent = `Bo'sh zal`;
+        thumb.appendChild(ph);
+      }
+
+      var name = document.createElement('h3');
+      name.className = 'hall-name';
+      name.textContent = h.username;
+
+      var count = document.createElement('p');
+      count.className = 'hall-count';
+      count.textContent = `${h.count} ta asar`;
+
+      var enterBtn = document.createElement('button');
+      enterBtn.type = 'button'; enterBtn.className = 'hall-enter';
+      enterBtn.textContent = 'Zalga kirish';
+      enterBtn.addEventListener('click', function(){ selectedOtherLc = h.lc; showScreen('other-gallery'); });
+
+      card.appendChild(thumb); card.appendChild(name); card.appendChild(count); card.appendChild(enterBtn);
+      grid.appendChild(card);
+    });
+
+    document.getElementById('exploreSubtitle').textContent = `${halls.length} ta zal topildi.`;
+  }
+
+  /* ---------- other user's gallery (vote only) ---------- */
+  async function loadOtherGallery(){
+    if(!selectedOtherLc){ showScreen('explore'); return; }
+    var grid = document.getElementById('otherGrid');
+    grid.innerHTML = '<p class="loading-text">YUKLANMOQDA…</p>';
+
+    var userRaw = await safeGet('users:' + selectedOtherLc, true);
+    var uname = selectedOtherLc;
+    try{ uname = userRaw ? JSON.parse(userRaw).username : selectedOtherLc; }catch(e){}
+    document.getElementById('otherHeadline').textContent = `Ko'rgazma: ${uname}`;
+
+    var photosRaw = await safeGet('photos:' + selectedOtherLc, true);
+    try{ otherPhotos = photosRaw ? JSON.parse(photosRaw) : []; }catch(e){ otherPhotos = []; }
+
+    renderOtherGrid();
+  }
+
+  function renderOtherGrid(){
+    var grid = document.getElementById('otherGrid');
+    grid.innerHTML = '';
+    if(otherPhotos.length === 0){
+      var empty = document.createElement('p');
+      empty.className = 'empty-state';
+      empty.textContent = `Bu zal hali bo'sh.`;
+      grid.appendChild(empty);
+    } else {
+      otherPhotos.forEach(function(p, idx){ grid.appendChild(renderPhotoCard(p, idx, selectedOtherLc, false)); });
+    }
+    document.getElementById('otherSubtitle').textContent = `${otherPhotos.length} ta asar namoyish etilmoqda.`;
+  }
+
+  /* ---------- init: resume session if present ---------- */
+  async function init(){
+    var sessionUsername = await safeGet('session', false);
+    if(sessionUsername){
+      var raw = await safeGet('users:' + sessionUsername.toLowerCase(), true);
+      if(raw){
+        try{
+          currentUser = JSON.parse(raw);
+          showScreen('my-gallery');
+          return;
+        }catch(e){}
+      }
+      await safeDelete('session', false);
+    }
+    showScreen('home');
+  }
+  init();
+})();
+</script>
+</body>
+</html>
